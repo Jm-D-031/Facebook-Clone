@@ -1,0 +1,165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.full_name }} | Facebook</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-left">
+        <div class="logo">f</div>
+        <input type="text" class="search" placeholder="Search Facebook">
+    </div>
+    <div class="nav-center">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-icon">👥</span>
+        <span class="nav-icon">▶️</span>
+        <span class="nav-icon">🛍️</span>
+    </div>
+    <div class="nav-right">
+        <span class="nav-circle">🔔</span>
+        <span class="nav-circle">💬</span>
+        {% if profile.profile_picture %}
+            <img src="{{ profile.profile_picture.url }}" class="nav-avatar" alt="">
+        {% else %}
+            <img src="{% static 'images/default-avatar.svg' %}" class="nav-avatar" alt="">
+        {% endif %}
+    </div>
+</nav>
+
+<header class="profile-header">
+    <form method="POST" enctype="multipart/form-data" class="header-form">
+        {% csrf_token %}
+        {{ form.profile_picture }}
+        {{ form.cover_photo }}
+
+        <div class="cover">
+            {% if profile.cover_photo %}
+                <img src="{{ profile.cover_photo.url }}" class="cover-photo" alt="Cover photo">
+            {% endif %}
+        </div>
+
+        <div class="header-inner">
+            <div class="avatar-wrap">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" class="avatar" alt="Profile picture">
+                {% else %}
+                    <img src="{% static 'images/default-avatar.svg' %}" class="avatar" alt="Profile picture">
+                {% endif %}
+                <label for="id_profile_picture" class="camera-btn" title="Update profile picture">📷</label>
+            </div>
+
+            <div class="identity">
+                <h1>{{ profile.full_name }}</h1>
+                <p class="friends">3 Friends</p>
+                <p class="identity-bio">mama mo blue</p>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn btn-primary">+ Add to story</button>
+
+                <div class="edit-menu-wrap">
+                    <button type="button" class="btn btn-secondary" id="editProfileBtn"
+                            aria-haspopup="true" aria-expanded="false">✏️ Edit profile</button>
+
+                    <div class="edit-menu" id="editMenu" role="menu">
+                        <label for="id_profile_picture" class="menu-item" role="menuitem">
+                            <span class="menu-icon">🖼️</span> Edit profile picture
+                        </label>
+                        <label for="id_cover_photo" class="menu-item" role="menuitem">
+                            <span class="menu-icon">🌄</span> Edit cover photo
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <ul class="tabs">
+        <li class="active">Posts</li>
+        <li>About</li>
+        <li>Friends</li>
+        <li>Photos</li>
+        <li>Videos</li>
+    </ul>
+</header>
+
+<main class="content">
+
+    <aside class="card intro">
+        <h2>Intro</h2>
+        <p class="bio">{{ profile.bio }}</p>
+        <ul>
+            <li>🎓 Studies information technology</li>
+            <li>💻 Student</li>
+            <li>📍 Location not set</li>
+        </ul>
+    </aside>
+
+    <section class="feed">
+        <div class="card composer">
+            {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" class="mini-avatar" alt="">
+            {% else %}
+                <img src="{% static 'images/default-avatar.svg' %}" class="mini-avatar" alt="">
+            {% endif %}
+            <div class="composer-input">What's on your mind?</div>
+        </div>
+
+        {% for post in posts %}
+        <article class="card post">
+            <div class="post-head">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" class="mini-avatar" alt="">
+                {% else %}
+                    <img src="{% static 'images/default-avatar.svg' %}" class="mini-avatar" alt="">
+                {% endif %}
+                <div>
+                    <strong>{{ profile.full_name }}</strong>
+                    <small>{{ post.created_at|timesince }} ago · 🌎</small>
+                </div>
+            </div>
+
+            <p class="post-body">{{ post.content }}</p>
+
+            <div class="reactions">👍❤️ 24 <span>3 comments · 1 share</span></div>
+
+            <div class="post-actions">
+                <button>👍 Like</button>
+                <button>💬 Comment</button>
+                <button>↗️ Share</button>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+</main>
+
+<script>
+    const btn = document.getElementById('editProfileBtn');
+    const menu = document.getElementById('editMenu');
+
+    function closeMenu() {
+        menu.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const open = menu.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open);
+    });
+
+    // close when clicking an option, outside the menu, or pressing Esc
+    menu.addEventListener('click', closeMenu);
+    document.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeMenu();
+    });
+</script>
+
+</body>
+</html>
